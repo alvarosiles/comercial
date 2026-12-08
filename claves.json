@@ -1,0 +1,254 @@
+{
+  "claves": [
+    {
+      "id": "01",
+      "cliente": "",
+      "clave": "3ib2cjifee7c2hc8uvas8up4yah42h1yfw2zejq5"
+    },
+    {
+      "id": "02",
+      "cliente": "",
+      "clave": "ikjt8h3bu5b2cbcmq7gw0wme2ycthmy8hjvhhti6"
+    },
+    {
+      "id": "03",
+      "cliente": "",
+      "clave": "jqgdq65x4pim630m8uvdwin84wn7k04ps1xvs6b1"
+    },
+    {
+      "id": "04",
+      "cliente": "",
+      "clave": "7x1n3jc6tm591wqk13rz0n0bi9jbdhhwze9j41at"
+    },
+    {
+      "id": "05",
+      "cliente": "",
+      "clave": "cfdvvwef3fkpmffu1yhb5qwypfqcn52ck8zsb462"
+    },
+    {
+      "id": "06",
+      "cliente": "",
+      "clave": "ja2hdpq1yta5jsf78rtszag85gvwgt4kr8pf663b"
+    },
+    {
+      "id": "07",
+      "cliente": "",
+      "clave": "501eb39y3651mayfzf9a3dwewj9881urwvuy7541"
+    },
+    {
+      "id": "08",
+      "cliente": "",
+      "clave": "9kkywik976hw46cb6dvb5frrq7p58w73cp5yuzpt"
+    },
+    {
+      "id": "09",
+      "cliente": "",
+      "clave": "a4cnd4sbpae38dn2fecq84dgxzkbs6hnpaun8knb"
+    },
+    {
+      "id": "10",
+      "cliente": "",
+      "clave": "e3yutqyxag7yqcsn27r5mixx6pb4b2db7ku2eud6"
+    },
+    {
+      "id": "11",
+      "cliente": "",
+      "clave": "f036j7w8femwubi64j61aajxvrk3gnej5nbpke1h"
+    },
+    {
+      "id": "12",
+      "cliente": "",
+      "clave": "c5qbpy0v68dknvzms07m3dnfn1z9cc66sbq0yf2d"
+    },
+    {
+      "id": "13",
+      "cliente": "",
+      "clave": "2sw5m93ye1id9mbz6tjbeat9f57ruprqkfq4qrkj"
+    },
+    {
+      "id": "14",
+      "cliente": "",
+      "clave": "z8sxpz8crmjhe2v33711gb125fxahuz5f3rhxf6k"
+    },
+    {
+      "id": "15",
+      "cliente": "",
+      "clave": "ce88dw3rtk5efyhsnd420hj3iv6c5b9aazc68ya3"
+    },
+    {
+      "id": "16",
+      "cliente": "",
+      "clave": "hbsu6pm4fj50xu05e24zhsnu9ecviwkhwp9ahg8s"
+    },
+    {
+      "id": "17",
+      "cliente": "",
+      "clave": "mj3c0bwp92q6x1g9cvfejyxfj3r9pbhki6be04hs"
+    },
+    {
+      "id": "18",
+      "cliente": "",
+      "clave": "su6gf0fy24wus1rpy4h9wmrh07a8i91gb5h9yyi3"
+    },
+    {
+      "id": "19",
+      "cliente": "",
+      "clave": "kd4bnzxtxcafecj94hiuckbtvt681ugdqhehkyn3"
+    },
+    {
+      "id": "20",
+      "cliente": "",
+      "clave": "kcc3z3qes15h6fc1e4g4e5ixxzqwtfnrzuifpm7d"
+    },
+    {
+      "id": "21",
+      "cliente": "",
+      "clave": "pvkjz6ay33mn4vx6hayiyebzatk1gd500czzg7kv"
+    },
+    {
+      "id": "22",
+      "cliente": "",
+      "clave": "g3sfebyt9vp7u7wat2q18hmrmkrcvhebwmcqcee2"
+    },
+    {
+      "id": "23",
+      "cliente": "",
+      "clave": "wfpprkuz3ik8wcvef98rs0jw1xfni11pdmjqez62"
+    },
+    {
+      "id": "24",
+      "cliente": "",
+      "clave": "jhsunfryup1bs32hmm09xxxunzttnf7x79enbqtu"
+    },
+    {
+      "id": "25",
+      "cliente": "",
+      "clave": "w9gfpzsgzfy341mgzfb7efc156xbcnpe79ckrhvf"
+    },
+    {
+      "id": "26",
+      "cliente": "",
+      "clave": "vjf5e7ii9idb7xq6mgfv7f57u6babha5ie0wedpc"
+    },
+    {
+      "id": "27",
+      "cliente": "",
+      "clave": "1yz3jx3rwk0krde5kn5fa402rsjrh5mm6e61sj37"
+    },
+    {
+      "id": "28",
+      "cliente": "",
+      "clave": "grpireyw017468g79f2g9qje6ujwmiurc6a7n7ev"
+    },
+    {
+      "id": "29",
+      "cliente": "",
+      "clave": "nyehbataffe3fi8neeicfnxi6xvvb27zbwighp05"
+    },
+    {
+      "id": "30",
+      "cliente": "",
+      "clave": "3bwmzn5gh0bxiez71r37jr3s028uz5zu8hp50fq0"
+    },
+    {
+      "id": "31",
+      "cliente": "",
+      "clave": "xiz07fbaugmc55608grqijm6i378zhtg30akdk66"
+    },
+    {
+      "id": "32",
+      "cliente": "",
+      "clave": "wpr048kuzmtswwsc85vde69fhb4pdhi4xabz05j1"
+    },
+    {
+      "id": "33",
+      "cliente": "",
+      "clave": "4nzrei3im38j7wzzybgdv2gqitqe52ykm7kf0ke8"
+    },
+    {
+      "id": "34",
+      "cliente": "",
+      "clave": "8bu5q11tkxpjwwrp16aivkvn59djssd2gzn4fhxd"
+    },
+    {
+      "id": "35",
+      "cliente": "",
+      "clave": "c5xp8b7pnab58pvrp29afw91ptqfn9dhc3shucbw"
+    },
+    {
+      "id": "36",
+      "cliente": "",
+      "clave": "dg7uk4zqz64rjt4zvhjnd8s1644qx3ijaq0rr25t"
+    },
+    {
+      "id": "37",
+      "cliente": "",
+      "clave": "tba4a466vr75vsx31186iijc9qupnuab6v4a6xdi"
+    },
+    {
+      "id": "38",
+      "cliente": "",
+      "clave": "69gi1x97tfifys6m4cfs932hk2k1uqy8shrczbut"
+    },
+    {
+      "id": "39",
+      "cliente": "",
+      "clave": "j0dqatsq27iwjk6q80t0hkdcdwu1mphu3ha7nhem"
+    },
+    {
+      "id": "40",
+      "cliente": "",
+      "clave": "hmfaxqdaj897tvia7ytwnb5ha8narmwtbsgik8wk"
+    },
+    {
+      "id": "41",
+      "cliente": "",
+      "clave": "qfh4mv684bd6d66t5nrnx9fbtd2yjmpnjbn78kra"
+    },
+    {
+      "id": "42",
+      "cliente": "",
+      "clave": "68jfadaajwfhsmczp79emfdbg1ri1p480iz7txyv"
+    },
+    {
+      "id": "43",
+      "cliente": "",
+      "clave": "t0av1gv9xvdv2r52cvfdqfzg460teaye4hjv8dmp"
+    },
+    {
+      "id": "44",
+      "cliente": "",
+      "clave": "u3mgii6x1fib8wag9sfsk9eabnp55a5jv0yhbdtp"
+    },
+    {
+      "id": "45",
+      "cliente": "",
+      "clave": "88z3swjxqpkeda0vpfvr72np9qkj8hiszqcpndzb"
+    },
+    {
+      "id": "46",
+      "cliente": "",
+      "clave": "u007u8bqwjixcbfbdx44n1r6tpb12wima56tayru"
+    },
+    {
+      "id": "47",
+      "cliente": "",
+      "clave": "uggmv6d9a85500kmxewka0y7uc2cam1vf7152nci"
+    },
+    {
+      "id": "48",
+      "cliente": "",
+      "clave": "yrwdfn8dfr6ycmrzk931fa8tesdx8n5uhn7ag3ru"
+    },
+    {
+      "id": "49",
+      "cliente": "",
+      "clave": "amtmz20at7ut6h8k2iv6qbafhfmiyxhgg1wk3iib"
+    },
+    {
+      "id": "50",
+      "cliente": "",
+      "clave": "kyuh8s1ychsczv3nqxj0zgnnd8bkbgfgipiht0qw"
+    }
+  ]
+}

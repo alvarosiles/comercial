@@ -1,0 +1,692 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f0f0f">
+<title>Activar aparato</title>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;
+  display:flex;justify-content:center;align-items:flex-start;
+  background:#0f0f0f;color:#f1f1f1;
+  font-family:system-ui,-apple-system,Arial,sans-serif;
+  padding:16px;
+}
+.card{background:#1c1c1c;width:100%;max-width:420px;padding:24px;border-radius:18px}
+h1{margin:0 0 6px;font-size:22px;line-height:28px}
+.sub{margin:0 0 18px;font-size:15px;line-height:21px;color:#aaa}
+#scanner{width:100%;border-radius:12px;overflow:hidden;margin:14px 0;display:none}
+#scanner video{width:100%!important;display:block}
+label{display:block;font-size:14px;color:#ccc;margin:16px 0 6px}
+input,select{
+  width:100%;padding:14px;
+  border:1px solid #3f3f3f;border-radius:10px;
+  background:#0f0f0f;color:#f1f1f1;font-size:17px;
+}
+input#code,input#encrypted{
+  font-family:ui-monospace,monospace;
+  letter-spacing:1px;
+}
+input#code{text-transform:uppercase}
+button{
+  width:100%;padding:15px;border:0;border-radius:10px;
+  background:#3ea6ff;color:#0f0f0f;
+  font-size:16px;font-weight:600;margin-top:14px;cursor:pointer;
+}
+button:disabled{opacity:.5}
+button.ghost{background:#272727;color:#f1f1f1}
+#form{display:none}
+#estado{margin-top:16px;min-height:22px;font-size:15px;line-height:21px;color:#aaa}
+#estado.ok{color:#6ee7a8}
+#estado.err{color:#ff8a80}
+.target{
+  margin-top:16px;padding:12px;border-radius:10px;
+  background:#0f0f0f;font-size:13px;color:#717171;word-break:break-all;
+}
+.hidden{display:none}
+</style>
+</head>
+
+<body>
+<div class="card">
+
+<h1>Activar aparato</h1>
+<p class="sub" id="intro">Lee el código que aparece en la pantalla del televisor.</p>
+
+<div id="scanner"></div>
+
+<button id="btnCamara">Leer código con la cámara</button>
+
+
+<button id="btnImagen" class="ghost">
+  <span>📁 Leer QR desde una imagen</span>
+</button>
+
+<input
+  type="file"
+  id="imagenQR"
+  accept="image/*"
+  style="display:none"
+>
+
+<div id="form">
+
+<label for="key">Clave del cliente</label>
+<select id="key"></select>
+
+<label for="name">Nombre</label>
+<input id="name" type="text" autocomplete="off" placeholder="Carlos">
+
+<label for="term">Tiempo</label>
+<select id="term">
+  <option value="3min">3 minutos (prueba)</option>
+  <option value="15min">15 minutos (prueba)</option>
+  <option value="1m" selected>1 mes</option>
+  <option value="3m">3 meses</option>
+  <option value="6m">6 meses</option>
+  <option value="1y">1 año</option>
+  <option value="forever">Indefinido</option>
+</select>
+
+<label for="code">Código</label>
+<input id="code" type="text" inputmode="text"
+  autocapitalize="characters" autocomplete="off"
+  spellcheck="false" placeholder="Se crea solo al escribir el nombre" readonly>
+
+<label for="encrypted">Encriptado (AES-256-GCM)</label>
+<input id="encrypted" type="text" readonly
+  placeholder="Se genera automáticamente">
+
+<button id="btnEnviar">Enviar al televisor</button>
+
+</div>
+
+<p id="estado"></p>
+<div class="target hidden" id="target"></div>
+
+</div>
+
+<script>
+
+// ---------------------------------------------------------
+// CONFIGURACIÓN
+// ---------------------------------------------------------
+
+var CLAVES = [];
+
+var ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+var SIGN_LEN = 8;
+
+// IMPORTANTE:
+// Cambia este secreto y configura el mismo en el televisor.
+// Este ejemplo en el navegador NO protege el secreto frente
+// a usuarios que puedan inspeccionar el código fuente.
+var AES_SECRET = 'CAMBIA-ESTA-CLAVE-SECRETA';
+
+var MINUTOS = {
+  '3min': 3,
+  '15min': 15,
+  '1m': 30 * 24 * 60,
+  '3m': 90 * 24 * 60,
+  '6m': 180 * 24 * 60,
+  '1y': 365 * 24 * 60,
+  'forever': 0
+};
+
+// ---------------------------------------------------------
+// ELEMENTOS
+// ---------------------------------------------------------
+
+var estado = document.getElementById('estado');
+var btnCamara = document.getElementById('btnCamara');
+var btnEnviar = document.getElementById('btnEnviar');
+
+var campoName = document.getElementById('name');
+var campoTerm = document.getElementById('term');
+var campoKey = document.getElementById('key');
+var campoCode = document.getElementById('code');
+var campoEncrypted = document.getElementById('encrypted');
+
+var form = document.getElementById('form');
+var caja = document.getElementById('scanner');
+
+var scanner = null;
+
+// ---------------------------------------------------------
+// TELEVISOR
+// ---------------------------------------------------------
+
+var params = new URLSearchParams(location.search);
+var tv = params.get('tv') || '';
+var urlName = params.get('name') || '';
+
+if (tv) {
+  try { localStorage.setItem('tv', tv); } catch (e) {}
+} else {
+  try { tv = localStorage.getItem('tv') || ''; } catch (e) {}
+}
+if (urlName) campoName.value = urlName;
+
+function di(texto, clase) {
+  estado.textContent = texto;
+  estado.className = clase || '';
+}
+
+// ---------------------------------------------------------
+// CARGAR CLAVES
+// ---------------------------------------------------------
+
+fetch('claves.json').then(function (r) {
+  if (!r.ok) throw new Error('no se pudo leer claves.json');
+  return r.json();
+
+}).then(function (data) {
+
+  CLAVES = data.claves || [];
+
+  for (var i = 0; i < CLAVES.length; i++) {
+    var c = CLAVES[i];
+    var o = document.createElement('option');
+
+    o.value = c.id;
+    o.textContent = c.cliente
+      ? c.id + ' - ' + c.cliente
+      : 'Clave ' + c.id;
+
+    campoKey.appendChild(o);
+  }
+
+  try {
+    var last = localStorage.getItem('clave');
+    if (last) campoKey.value = last;
+  } catch (e) {}
+
+  rehacer();
+
+}).catch(function (e) {
+  di('No se pudieron cargar las claves: ' + e.message, 'err');
+  btnEnviar.disabled = true;
+});
+
+function claveElegida() {
+  for (var i = 0; i < CLAVES.length; i++) {
+    if (CLAVES[i].id === campoKey.value) return CLAVES[i];
+  }
+  return null;
+}
+
+// ---------------------------------------------------------
+// INTERFAZ
+// ---------------------------------------------------------
+
+function mostrarDestino() {
+  var t = document.getElementById('target');
+
+  if (!tv) return;
+
+  t.textContent = 'Televisor: ' + tv;
+  t.classList.remove('hidden');
+}
+
+function listo() {
+  form.style.display = 'block';
+  mostrarDestino();
+
+  document.getElementById('intro').textContent =
+    'Escribe el nombre, elige el tiempo y envíalo al televisor.';
+
+  btnCamara.textContent = 'Leer otro televisor';
+}
+
+if (tv) listo();
+
+// ---------------------------------------------------------
+// FUNCIONES DE LICENCIA
+// ---------------------------------------------------------
+
+function bytes(texto) {
+  return new TextEncoder().encode(texto);
+}
+
+function dos(n) {
+  return (n < 10 ? '0' : '') + n;
+}
+
+function stamp(d) {
+  return String(d.getFullYear()) +
+    dos(d.getMonth() + 1) +
+    dos(d.getDate()) +
+    dos(d.getHours()) +
+    dos(d.getMinutes());
+}
+
+function tidyName(name) {
+  var upper = (name || '').toUpperCase();
+
+  var from = 'ÁÀÄÂÃÉÈËÊÍÌÏÎÓÒÖÔÕÚÙÜÛÑÇ';
+  var to = 'AAAAAEEEEIIIIOOOOOUUUUNC';
+
+  var out = '';
+
+  for (var i = 0; i < upper.length; i++) {
+    var ch = upper.charAt(i);
+    var acento = from.indexOf(ch);
+
+    if (acento >= 0) ch = to.charAt(acento);
+
+    if ((ch >= 'A' && ch <= 'Z') ||
+        (ch >= '0' && ch <= '9')) {
+      out += ch;
+    }
+  }
+
+  return out;
+}
+
+// ---------------------------------------------------------
+// FIRMA HMAC
+// ---------------------------------------------------------
+
+function firma(clave, id, name, expires) {
+
+  return crypto.subtle.importKey(
+    'raw',
+    bytes(clave),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
+
+  ).then(function (k) {
+
+    return crypto.subtle.sign(
+      'HMAC',
+      k,
+      bytes(id + '-' + name + '-' + expires)
+    );
+
+  }).then(function (mac) {
+
+    var b = new Uint8Array(mac);
+    var out = '';
+
+    for (var i = 0; i < SIGN_LEN; i++) {
+      out += ALPHABET.charAt(b[i] % 32);
+    }
+
+    return out;
+  });
+}
+
+// ---------------------------------------------------------
+// CIFRADO AES-256-GCM
+// ---------------------------------------------------------
+
+async function encriptarAES(texto) {
+
+  var encoder = new TextEncoder();
+
+  var hash = await crypto.subtle.digest(
+    'SHA-256',
+    encoder.encode(AES_SECRET)
+  );
+
+  var key = await crypto.subtle.importKey(
+    'raw',
+    hash,
+    { name: 'AES-GCM' },
+    false,
+    ['encrypt']
+  );
+
+  var iv = crypto.getRandomValues(new Uint8Array(12));
+
+  var encrypted = await crypto.subtle.encrypt(
+    {
+      name: 'AES-GCM',
+      iv: iv
+    },
+    key,
+    encoder.encode(texto)
+  );
+
+  var resultado = new Uint8Array(
+    iv.length + encrypted.byteLength
+  );
+
+  resultado.set(iv, 0);
+  resultado.set(new Uint8Array(encrypted), iv.length);
+
+  var binary = '';
+
+  resultado.forEach(function (b) {
+    binary += String.fromCharCode(b);
+  });
+
+  return btoa(binary);
+}
+
+// ---------------------------------------------------------
+// GENERAR CÓDIGO Y ENCRIPTADO
+// ---------------------------------------------------------
+
+var generacion = 0;
+
+function rehacer() {
+
+  var name = tidyName(campoName.value);
+  var clave = claveElegida();
+
+  if (!name || !clave) {
+    campoCode.value = '';
+    campoEncrypted.value = '';
+    return Promise.resolve('');
+  }
+
+  var mins = MINUTOS[campoTerm.value];
+
+  var expires = '000000000000';
+
+  if (mins > 0) {
+    var d = new Date();
+    d.setMinutes(d.getMinutes() + mins);
+    expires = stamp(d);
+  }
+
+  var actual = ++generacion;
+
+  return firma(
+    clave.clave,
+    clave.id,
+    name,
+    expires
+
+  ).then(async function (mac) {
+
+    var code = name + '-' + expires + '-' + clave.id + mac;
+
+    var encrypted = await encriptarAES(code);
+
+    // Evita mostrar resultados de una edición anterior
+    if (actual !== generacion) return '';
+
+    campoCode.value = code;
+    campoEncrypted.value = encrypted;
+
+    return code;
+
+  }).catch(function (e) {
+
+    if (actual === generacion) {
+      campoCode.value = '';
+      campoEncrypted.value = '';
+
+      di(
+        'No se pudo crear el código: ' + e.message +
+        ' (se necesita HTTPS).',
+        'err'
+      );
+    }
+
+    return '';
+  });
+}
+
+campoName.addEventListener('input', function () {
+  rehacer();
+  di('');
+});
+
+campoTerm.addEventListener('change', function () {
+  rehacer();
+  di('');
+});
+
+campoKey.addEventListener('change', function () {
+  try {
+    localStorage.setItem('clave', campoKey.value);
+  } catch (e) {}
+
+  rehacer();
+  di('');
+});
+
+// ---------------------------------------------------------
+// CÁMARA Y QR
+// ---------------------------------------------------------
+
+btnCamara.onclick = abrirCamara;
+
+function abrirCamara() {
+
+  if (!window.isSecureContext) {
+    di('La cámara necesita https.', 'err');
+    return;
+  }
+
+  if (typeof Html5Qrcode === 'undefined') {
+    di('No se pudo cargar el lector de códigos.', 'err');
+    return;
+  }
+
+  btnCamara.disabled = true;
+  di('Pidiendo permiso de cámara...');
+
+  caja.style.display = 'block';
+
+  if (!scanner) {
+    scanner = new Html5Qrcode('scanner');
+  }
+
+  scanner.start(
+    { facingMode: 'environment' },
+    { fps: 10, qrbox: { width: 230, height: 230 } },
+    leido
+
+  ).then(function () {
+
+    di('Apunta al código del televisor');
+
+    btnCamara.textContent = 'Detener cámara';
+    btnCamara.disabled = false;
+    btnCamara.onclick = cerrarCamara;
+
+  }).catch(function (err) {
+
+    btnCamara.disabled = false;
+    caja.style.display = 'none';
+
+    di(
+      'No se pudo abrir la cámara: ' +
+      (err && err.message ? err.message : err),
+      'err'
+    );
+  });
+}
+
+function cerrarCamara() {
+
+  if (!scanner) return;
+
+  scanner.stop().then(function () {
+
+    scanner.clear();
+
+    caja.style.display = 'none';
+
+    btnCamara.textContent = tv
+      ? 'Leer otro televisor'
+      : 'Leer código con la cámara';
+
+    btnCamara.disabled = false;
+    btnCamara.onclick = abrirCamara;
+  });
+}
+
+function leido(texto) {
+
+  var encontrado = '';
+
+  try {
+    encontrado = new URL(texto).searchParams.get('tv') || '';
+  } catch (e) {
+    if (/^[0-9a-zA-Z.:_-]+:\d+$/.test(texto.trim())) {
+      encontrado = texto.trim();
+    }
+  }
+
+  if (!encontrado) return;
+
+  tv = encontrado;
+
+  try {
+    localStorage.setItem('tv', tv);
+  } catch (e) {}
+
+  cerrarCamara();
+  listo();
+
+  di('Televisor encontrado. Escribe el nombre.', 'ok');
+
+  campoName.focus();
+}
+
+// ---------------------------------------------------------
+// ENVIAR LICENCIA
+// ---------------------------------------------------------
+
+btnEnviar.onclick = function () {
+
+  if (!tv) {
+    di('Primero lee el código del televisor.', 'err');
+    return;
+  }
+
+  if (!claveElegida()) {
+    di('Elige la clave del cliente.', 'err');
+    return;
+  }
+
+  if (!tidyName(campoName.value)) {
+    di('Escribe el nombre.', 'err');
+    campoName.focus();
+    return;
+  }
+
+  rehacer().then(function (code) {
+    if (!code) return;
+    encriptarAES(code).then(function (enc) {
+      enviar(enc);
+    });
+  });
+};
+
+function enviar(code) {
+
+  btnEnviar.disabled = true;
+  di('Enviando al televisor...');
+
+  var img = new Image();
+  var acabado = false;
+
+  img.onload = function () {
+
+    if (acabado) return;
+    acabado = true;
+
+    btnEnviar.disabled = false;
+
+    di('Enviado. Mira la pantalla del televisor.', 'ok');
+  };
+
+  img.onerror = function () {
+
+    if (acabado) return;
+    acabado = true;
+
+    btnEnviar.disabled = false;
+
+    di(
+      'No hubo respuesta del televisor. Si la pantalla cambió, ' +
+      'ya quedó activado. Comprueba la misma Wi-Fi.',
+      'err'
+    );
+  };
+
+  // Se conserva el envío original de la licencia.
+  // El campo AES es una visualización adicional.
+  img.src = 'http://' + tv + '/activar?lic=' +
+    encodeURIComponent(code) +
+    '&t=' + Date.now();
+
+  setTimeout(function () {
+
+    if (acabado) return;
+
+    acabado = true;
+    btnEnviar.disabled = false;
+
+    di(
+      'El televisor no contestó. Comprueba que esté encendido ' +
+      'y en la misma Wi-Fi.',
+      'err'
+    );
+
+  }, 8000);
+}
+
+campoCode.addEventListener('keydown', function (e) {
+  if (e.key === 'Enter') btnEnviar.click();
+});
+
+var btnImagen = document.getElementById('btnImagen');
+var imagenQR = document.getElementById('imagenQR');
+
+btnImagen.onclick = function () {
+  imagenQR.click();
+};
+
+imagenQR.addEventListener('change', async function () {
+
+  var archivo = imagenQR.files[0];
+
+  if (!archivo) return;
+
+  if (typeof Html5Qrcode === 'undefined') {
+    di('No se pudo cargar el lector QR.', 'err');
+    return;
+  }
+
+  btnImagen.disabled = true;
+  di('Leyendo imagen...');
+
+  try {
+
+    var lector = new Html5Qrcode('scanner');
+
+    var resultado = await lector.scanFile(archivo, false);
+
+    // Utiliza la misma función que procesa el QR de la cámara
+    leido(resultado);
+
+    di('QR encontrado correctamente.', 'ok');
+
+  } catch (error) {
+
+    di('No se encontró ningún QR en la imagen.', 'err');
+
+  } finally {
+
+    btnImagen.disabled = false;
+    imagenQR.value = '';
+
+  }
+
+});
+</script>
+</body>
+</html>
